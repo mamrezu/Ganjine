@@ -1,0 +1,373 @@
+{
+  "schema_version": 1,
+  "source_site": "iranantique.com",
+  "catalog_note": "نسخه کش محلی اولیه — فقط سکه و اسکناس‌های ایران آنتیک",
+  "generated_at": "2026-12-25T08:00:00Z",
+  "items": [
+    {
+      "id": "coin_pahlavi2_1_pahlavi_gold_1354",
+      "title": "سکه یک پهلوی طلا ۱۳۵۴ محمدرضا شاه (بانکی)",
+      "type": "COIN",
+      "era": "پهلوی دوم",
+      "year": "۱۳۵۴",
+      "signature_or_model": "طلا ۹۰۰ - ۸.۱۳۶ گرم",
+      "thumbnail_key": "coin_gold",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/one-pahlavi-gold-coin-1354/",
+      "latest_price_toman": 58500000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 51200000 },
+        { "date": "1405/07/15", "price_toman": 52400000 },
+        { "date": "1405/08/01", "price_toman": 53900000 },
+        { "date": "1405/08/15", "price_toman": 55100000 },
+        { "date": "1405/09/01", "price_toman": 56800000 },
+        { "date": "1405/09/15", "price_toman": 57400000 },
+        { "date": "1405/10/04", "price_toman": 58500000 }
+      ]
+    },
+    {
+      "id": "coin_pahlavi2_half_pahlavi_gold_1350",
+      "title": "سکه نیم پهلوی طلا ۱۳۵۰ محمدرضا شاه",
+      "type": "COIN",
+      "era": "پهلوی دوم",
+      "year": "۱۳۵۰",
+      "signature_or_model": "طلا ۹۰۰ - ۴.۰۶۸ گرم",
+      "thumbnail_key": "coin_gold",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/half-pahlavi-gold-coin-1350/",
+      "latest_price_toman": 31200000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 27500000 },
+        { "date": "1405/07/15", "price_toman": 28100000 },
+        { "date": "1405/08/01", "price_toman": 29000000 },
+        { "date": "1405/08/15", "price_toman": 29800000 },
+        { "date": "1405/09/01", "price_toman": 30400000 },
+        { "date": "1405/10/04", "price_toman": 31200000 }
+      ]
+    },
+    {
+      "id": "coin_pahlavi2_quarter_pahlavi_1356",
+      "title": "سکه ربع پهلوی طلا ۱۳۵۶ محمدرضا شاه",
+      "type": "COIN",
+      "era": "پهلوی دوم",
+      "year": "۱۳۵۶",
+      "signature_or_model": "طلا ۹۰۰ - ۲.۰۳۴ گرم",
+      "thumbnail_key": "coin_gold",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/quarter-pahlavi-gold-coin-1356/",
+      "latest_price_toman": 19800000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 17200000 },
+        { "date": "1405/08/01", "price_toman": 18000000 },
+        { "date": "1405/08/15", "price_toman": 18600000 },
+        { "date": "1405/09/01", "price_toman": 19100000 },
+        { "date": "1405/10/04", "price_toman": 19800000 }
+      ]
+    },
+    {
+      "id": "coin_pahlavi2_5rial_1337_silver",
+      "title": "سکه ۵ ریالی ۱۳۳۷ محمدرضا شاه (کمیاب)",
+      "type": "COIN",
+      "era": "پهلوی دوم",
+      "year": "۱۳۳۷",
+      "signature_or_model": "نیکل - شیر و خورشید",
+      "thumbnail_key": "coin_silver",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/5-rial-pahlavi-1337-coin/",
+      "latest_price_toman": 950000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 820000 },
+        { "date": "1405/08/01", "price_toman": 860000 },
+        { "date": "1405/09/01", "price_toman": 910000 },
+        { "date": "1405/10/04", "price_toman": 950000 }
+      ]
+    },
+    {
+      "id": "coin_pahlavi2_10rial_1352",
+      "title": "سکه ۱۰ ریالی ۱۳۵۲ محمدرضا شاه پهلوی",
+      "type": "COIN",
+      "era": "پهلوی دوم",
+      "year": "۱۳۵۲",
+      "signature_or_model": "نیکل - نقش تاج و شیر و خورشید",
+      "thumbnail_key": "coin_silver",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/10-rial-pahlavi-1352-coin/",
+      "latest_price_toman": 380000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 340000 },
+        { "date": "1405/08/01", "price_toman": 350000 },
+        { "date": "1405/09/01", "price_toman": 365000 },
+        { "date": "1405/10/04", "price_toman": 380000 }
+      ]
+    },
+    {
+      "id": "coin_pahlavi2_20rial_1354_commem",
+      "title": "سکه ۲۰ ریالی ۱۳۵۴ یادبود ۵۰ سال شاهنشاهی",
+      "type": "COIN",
+      "era": "پهلوی دوم",
+      "year": "۱۳۵۴",
+      "signature_or_model": "یادبود دو چهره",
+      "thumbnail_key": "coin_silver",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/20-rial-50th-anniversary-1354/",
+      "latest_price_toman": 620000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 550000 },
+        { "date": "1405/08/01", "price_toman": 580000 },
+        { "date": "1405/09/01", "price_toman": 600000 },
+        { "date": "1405/10/04", "price_toman": 620000 }
+      ]
+    },
+    {
+      "id": "coin_pahlavi1_5rial_1312_silver",
+      "title": "سکه ۵ ریالی نقره ۱۳۱۲ رضاشاه پهلوی اول",
+      "type": "COIN",
+      "era": "پهلوی اول",
+      "year": "۱۳۱۲",
+      "signature_or_model": "نقره ۸۲۸ - ۲۳ گرم",
+      "thumbnail_key": "coin_silver",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/5-rial-reza-shah-silver-1312/",
+      "latest_price_toman": 4800000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 4200000 },
+        { "date": "1405/08/01", "price_toman": 4450000 },
+        { "date": "1405/09/01", "price_toman": 4600000 },
+        { "date": "1405/10/04", "price_toman": 4800000 }
+      ]
+    },
+    {
+      "id": "coin_pahlavi1_2rial_1310_silver",
+      "title": "سکه ۲ ریالی نقره ۱۳۱۰ رضاشاه پهلوی اول",
+      "type": "COIN",
+      "era": "پهلوی اول",
+      "year": "۱۳۱۰",
+      "signature_or_model": "نقره ۸۲۸ - ۹.۲ گرم",
+      "thumbnail_key": "coin_silver",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/2-rial-reza-shah-silver-1310/",
+      "latest_price_toman": 2150000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 1950000 },
+        { "date": "1405/08/01", "price_toman": 2000000 },
+        { "date": "1405/09/01", "price_toman": 2100000 },
+        { "date": "1405/10/04", "price_toman": 2150000 }
+      ]
+    },
+    {
+      "id": "coin_qajar_5000dinar_1320_ahmad",
+      "title": "سکه پنج هزار دیناری نقره قاجار (احمدشاه)",
+      "type": "COIN",
+      "era": "قاجار",
+      "year": "۱۳۳۲ ق",
+      "signature_or_model": "نقره چکشی - دارالخلافه طهران",
+      "thumbnail_key": "coin_silver",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/qajar-5000-dinar-ahmad-shah/",
+      "latest_price_toman": 8900000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 7900000 },
+        { "date": "1405/08/01", "price_toman": 8250000 },
+        { "date": "1405/09/01", "price_toman": 8600000 },
+        { "date": "1405/10/04", "price_toman": 8900000 }
+      ]
+    },
+    {
+      "id": "coin_islamic_250rial_1371",
+      "title": "سکه ۲۵۰ ریالی دو فلزی جمهوری اسلامی",
+      "type": "COIN",
+      "era": "جمهوری اسلامی",
+      "year": "۱۳۷۱",
+      "signature_or_model": "بانکی - یادبود",
+      "thumbnail_key": "coin_gold",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/250-rial-coin-1371/",
+      "latest_price_toman": 290000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 260000 },
+        { "date": "1405/08/01", "price_toman": 270000 },
+        { "date": "1405/09/01", "price_toman": 280000 },
+        { "date": "1405/10/04", "price_toman": 290000 }
+      ]
+    },
+    {
+      "id": "note_pahlavi2_100rial_ansari_yeganeh",
+      "title": "اسکناس ۱۰۰ ریالی پهلوی دوم (بانکی)",
+      "type": "BANKNOTE",
+      "era": "پهلوی دوم",
+      "year": "۱۳۵۰",
+      "signature_or_model": "امضا انصاری / یگانه",
+      "thumbnail_key": "banknote",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/100-rial-pahlavi-ansari-yeganeh/",
+      "latest_price_toman": 1450000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 1200000 },
+        { "date": "1405/08/01", "price_toman": 1300000 },
+        { "date": "1405/09/01", "price_toman": 1380000 },
+        { "date": "1405/10/04", "price_toman": 1450000 }
+      ]
+    },
+    {
+      "id": "note_pahlavi2_200rial_amouzegar",
+      "title": "اسکناس ۲۰۰ ریالی پهلوی دوم (طرح پارسه)",
+      "type": "BANKNOTE",
+      "era": "پهلوی دوم",
+      "year": "۱۳۵۵",
+      "signature_or_model": "امضا آموزگار / خدیوی",
+      "thumbnail_key": "banknote",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/200-rial-pahlavi-amouzegar/",
+      "latest_price_toman": 2350000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 2050000 },
+        { "date": "1405/08/01", "price_toman": 2150000 },
+        { "date": "1405/09/01", "price_toman": 2250000 },
+        { "date": "1405/10/04", "price_toman": 2350000 }
+      ]
+    },
+    {
+      "id": "note_pahlavi2_50rial_samii",
+      "title": "اسکناس ۵۰ ریالی پهلوی دوم (سری دوم)",
+      "type": "BANKNOTE",
+      "era": "پهلوی دوم",
+      "year": "۱۳۴۵",
+      "signature_or_model": "امضا آموزگار / سمیعی",
+      "thumbnail_key": "banknote",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/50-rial-pahlavi-samii/",
+      "latest_price_toman": 1850000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 1600000 },
+        { "date": "1405/08/01", "price_toman": 1700000 },
+        { "date": "1405/09/01", "price_toman": 1780000 },
+        { "date": "1405/10/04", "price_toman": 1850000 }
+      ]
+    },
+    {
+      "id": "note_pahlavi2_1000rial_jahanshahi",
+      "title": "اسکناس ۱۰۰۰ ریالی پهلوی دوم (نقش حافظیه)",
+      "type": "BANKNOTE",
+      "era": "پهلوی دوم",
+      "year": "۱۳۵۶",
+      "signature_or_model": "امضا یگانه / مهرا",
+      "thumbnail_key": "banknote",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/1000-rial-pahlavi-hafezieh/",
+      "latest_price_toman": 4900000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 4400000 },
+        { "date": "1405/08/01", "price_toman": 4550000 },
+        { "date": "1405/09/01", "price_toman": 4750000 },
+        { "date": "1405/10/04", "price_toman": 4900000 }
+      ]
+    },
+    {
+      "id": "note_pahlavi2_500rial_marvdasht",
+      "title": "اسکناس ۵۰۰ ریالی پهلوی دوم (جام مارلیک)",
+      "type": "BANKNOTE",
+      "era": "پهلوی دوم",
+      "year": "۱۳۵۳",
+      "signature_or_model": "امضا انصاری / یگانه",
+      "thumbnail_key": "banknote",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/500-rial-pahlavi-marlik/",
+      "latest_price_toman": 3600000,
+      "last_updated": "1405/09/18 08:00",
+      "sync_status": "UNAVAILABLE_NEEDS_REVIEW",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 3200000 },
+        { "date": "1405/08/01", "price_toman": 3400000 },
+        { "date": "1405/09/18", "price_toman": 3600000 }
+      ]
+    },
+    {
+      "id": "note_pahlavi1_10rial_1317_melli",
+      "title": "اسکناس ۱۰ ریالی رضاشاه (بانک ملی ۱۳۱۷)",
+      "type": "BANKNOTE",
+      "era": "پهلوی اول",
+      "year": "۱۳۱۷",
+      "signature_or_model": "امضا نجم / ابتهاج",
+      "thumbnail_key": "banknote",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/10-rial-reza-shah-1317/",
+      "latest_price_toman": 16500000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 14800000 },
+        { "date": "1405/08/01", "price_toman": 15400000 },
+        { "date": "1405/09/01", "price_toman": 16000000 },
+        { "date": "1405/10/04", "price_toman": 16500000 }
+      ]
+    },
+    {
+      "id": "note_qajar_1toman_imperial_bank",
+      "title": "اسکناس ۱ تومانی قاجار (بانک شاهنشاهی)",
+      "type": "BANKNOTE",
+      "era": "قاجار",
+      "year": "۱۳۲۸ ق",
+      "signature_or_model": "سری قدیم - ناصرالدین شاه",
+      "thumbnail_key": "banknote",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/qajar-1-toman-imperial-bank/",
+      "latest_price_toman": 42000000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 38500000 },
+        { "date": "1405/08/01", "price_toman": 39800000 },
+        { "date": "1405/09/01", "price_toman": 41000000 },
+        { "date": "1405/10/04", "price_toman": 42000000 }
+      ]
+    },
+    {
+      "id": "note_islamic_10000rial_nurbakhsh",
+      "title": "اسکناس ۱۰٬۰۰۰ ریالی جمهوری اسلامی (بانکی)",
+      "type": "BANKNOTE",
+      "era": "جمهوری اسلامی",
+      "year": "۱۳۷۱",
+      "signature_or_model": "امضا نوربخش / عادلی",
+      "thumbnail_key": "banknote",
+      "thumbnail_url": "",
+      "source_url": "https://iranantique.com/product/10000-rial-nurbakhsh-adeli/",
+      "latest_price_toman": 780000,
+      "last_updated": "1405/10/04 08:00",
+      "sync_status": "AVAILABLE",
+      "price_history": [
+        { "date": "1405/07/01", "price_toman": 690000 },
+        { "date": "1405/08/01", "price_toman": 720000 },
+        { "date": "1405/09/01", "price_toman": 750000 },
+        { "date": "1405/10/04", "price_toman": 780000 }
+      ]
+    }
+  ]
+}

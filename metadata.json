@@ -1,0 +1,6 @@
+{
+  "name": "گنجینه سکه",
+  "description": "مدیریت شخصی مجموعه سکه و اسکناس ایران آنتیک با رابط فارسی، کش آفلاین، نمودار روند قیمت، پشتیبان‌گیری و اسکرپر روزانه ویندوز.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
