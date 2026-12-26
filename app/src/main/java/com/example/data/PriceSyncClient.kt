@@ -53,20 +53,30 @@ class PriceSyncClient {
         Triple("/collection/coin", ItemType.COIN, "سکه‌های ایرانی"),
         Triple("/collection/gold-coin", ItemType.COIN, "سکه‌های طلا"),
         Triple("/collection/banknote", ItemType.BANKNOTE, "اسکناس‌های ایرانی"),
+        Triple("/collection/banknote/pishe-vary", ItemType.BANKNOTE, "اسکناس‌های آذربایجان (پیشه‌وری)"),
     )
 
-    private val excludeKeywords = listOf(
+    // Foreign items are always excluded from Iranian coin/banknote scope.
+    private val alwaysExcludeKeywords = listOf(
+        "foreign-coin", "foreign-banknote", "خارجی",
+        "/commemorative-medal/", "/token/", "/shabash/", "/stamp/",
+    )
+
+    // Only applied during free-text site search (never inside dedicated coin/banknote categories,
+    // because real coins/banknotes are often sold inside a "کپسول" (capsule) or "هولدر" (holder)!).
+    private val searchExcludeKeywords = listOf(
         "تمبر", "مدال", "ژتون", "شاباش", "تابلو", "ظرف", "قلیان", "ساعت",
-        "آلبوم", "قاب", "کاور", "هولدر", "کپسول", "کتاب", "سند", "بلیت",
-        "کارت‌پستال", "فندک", "انگشتر", "خارجی",
-        "stamp", "album", "holder", "frame", "medal", "token", "foreign",
+        "آلبوم", "کتاب راهنما", "کارت‌پستال", "فندک", "انگشتر",
+        "stamp", "medal", "token", "album", "foreign",
     )
 
     private val banknoteHints = listOf(
-        "اسکناس", "بانک ملی", "بانک مرکزی", "بانک شاهنشاهی", "banknote", "/banknote",
+        "اسکناس", "بانک ملی", "بانک مرکزی", "بانک شاهنشاهی", "پیشه‌وری", "پیشه وری",
+        "banknote", "/banknote",
     )
     private val coinHints = listOf(
-        "سکه", "پهلوی", "دینار", "شاهی", "قران", "coin", "/coin", "/gold-coin",
+        "سکه", "پهلوی", "دینار", "شاهی", "قران", "اشرفی", "ریال", "تومان",
+        "coin", "/coin", "/gold-coin", "dinar", "rial", "shahi", "qiran", "pahlavi",
     )
 
     private val cardSplitRegex = Regex("""class=["'][^"']*\bgrid-list__item(?![-_a-zA-Z0-9])[^"']*["']""")
@@ -183,7 +193,7 @@ class PriceSyncClient {
      * Searches the entire live iranantiq.com archive (including out-of-stock/sold-out items)
      * strictly filtering results to Iranian coins and banknotes.
      */
-    fun searchArchiveOnSite(query: String, maxPages: Int = 3): LiveCrawlResult {
+    fun searchArchiveOnSite(query: String, maxPages: Int = 5): LiveCrawlResult {
         val trimmed = query.trim()
         if (trimmed.isEmpty()) {
             return LiveCrawlResult(emptyList(), 0, 0, "", completedAllPages = true, wasCancelled = false)
@@ -294,13 +304,18 @@ class PriceSyncClient {
             if (title.isEmpty()) continue
 
             val lowerCheck = "$title $href".lowercase()
-            if (excludeKeywords.any { lowerCheck.contains(it) }) continue
+            if (alwaysExcludeKeywords.any { lowerCheck.contains(it) }) continue
 
             val resolvedType = if (inferTypeFromTitle) {
+                if (searchExcludeKeywords.any { lowerCheck.contains(it) } &&
+                    !lowerCheck.contains("اسکناس") && !lowerCheck.contains("سکه")
+                ) {
+                    continue
+                }
                 when {
                     banknoteHints.any { lowerCheck.contains(it) } -> ItemType.BANKNOTE
                     coinHints.any { lowerCheck.contains(it) } -> ItemType.COIN
-                    else -> continue // Exclude unrelated search hits strictly
+                    else -> continue
                 }
             } else {
                 categoryType

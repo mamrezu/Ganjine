@@ -210,7 +210,7 @@ class CollectionRepository(
     }
 
     suspend fun searchSiteArchive(query: String): SyncResultSummary = withContext(Dispatchers.IO) {
-        val result = syncClient.searchArchiveOnSite(query, maxPages = 3)
+        val result = syncClient.searchArchiveOnSite(query, maxPages = 5)
         val nowFull = PersianFormatters.nowJalaliDateTime()
         val nowDate = PersianFormatters.nowJalaliDateOnly()
 

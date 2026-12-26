@@ -152,7 +152,9 @@ class CollectionViewModel(
             .distinct()
             .sorted()
 
-        val normalizedQuery = PersianFormatters.normalizeDigitsToAscii(filterState.query.trim()).lowercase()
+        val queryTokens = PersianFormatters.normalizeForSearch(filterState.query)
+            .split(" ")
+            .filter { it.isNotEmpty() }
 
         val filtered = items.filter { item ->
             val typeOk = when (filterState.typeFilter) {
@@ -164,15 +166,13 @@ class CollectionViewModel(
             }
             val eraOk = filterState.selectedEra == "همه" || item.era == filterState.selectedEra
             val sigOk = filterState.selectedSignature == "همه" || item.signatureOrModel == filterState.selectedSignature
-            val queryOk = normalizedQuery.isEmpty() || listOf(
-                item.title,
-                item.era,
-                item.year,
-                item.signatureOrModel,
-                item.personalNote,
-                item.itemType.labelFa,
-            ).any { field ->
-                PersianFormatters.normalizeDigitsToAscii(field).lowercase().contains(normalizedQuery)
+            val queryOk = if (queryTokens.isEmpty()) {
+                true
+            } else {
+                val searchable = PersianFormatters.normalizeForSearch(
+                    "${item.title} ${item.era} ${item.year} ${item.signatureOrModel} ${item.personalNote} ${item.itemType.labelFa}"
+                )
+                queryTokens.all { token -> searchable.contains(token) }
             }
             typeOk && eraOk && sigOk && queryOk
         }

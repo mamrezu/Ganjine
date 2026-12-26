@@ -39,6 +39,28 @@ object PersianFormatters {
         return sb.toString()
     }
 
+    /**
+     * Normalizes Persian/Arabic letters (ي/ى -> ی, ك -> ک), digits, half-space (ZWNJ),
+     * commas, and dashes so searches like "۵ ریال" or "پیشه وری" always match accurately.
+     */
+    fun normalizeForSearch(input: String): String {
+        val sb = StringBuilder(input.length)
+        for (ch in input) {
+            when (ch) {
+                in '۰'..'۹' -> sb.append('0' + (ch - '۰'))
+                in '٠'..'٩' -> sb.append('0' + (ch - '٠'))
+                'ي', 'ى' -> sb.append('ی')
+                'ك' -> sb.append('ک')
+                'ة' -> sb.append('ه')
+                'ؤ' -> sb.append('و')
+                'إ', 'أ', 'آ' -> sb.append('ا')
+                '\u200C', '-', '–', '—', '،', ',', '٬', '/', '(', ')', '•' -> sb.append(' ')
+                else -> sb.append(ch.lowercaseChar())
+            }
+        }
+        return sb.toString().replace(Regex("\\s+"), " ").trim()
+    }
+
     fun formatToman(amount: Long): String {
         val nf = NumberFormat.getNumberInstance(Locale.US)
         val formatted = nf.format(amount)
