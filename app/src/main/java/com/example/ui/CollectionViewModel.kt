@@ -10,6 +10,7 @@ import com.example.data.ItemType
 import com.example.data.PersianFormatters
 import com.example.data.SyncLogEntity
 import com.example.data.SyncResultSummary
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 
 enum class AppTab {
     DASHBOARD,
@@ -65,6 +67,8 @@ data class MainUiState(
     val stats: DashboardStats = DashboardStats(),
     val syncLogs: List<SyncLogEntity> = emptyList(),
     val isSyncing: Boolean = false,
+    val isOnlineSearching: Boolean = false,
+    val syncProgressText: String = "",
     val pendingZeroConfirmItem: CatalogItemEntity? = null,
     val lastSyncResult: SyncResultSummary? = null,
 ) {
@@ -80,8 +84,12 @@ class CollectionViewModel(
     private val selectedItemId = MutableStateFlow<String?>(null)
     private val filters = MutableStateFlow(FilterState())
     private val isSyncing = MutableStateFlow(false)
+    private val isOnlineSearching = MutableStateFlow(false)
+    private val syncProgressText = MutableStateFlow("")
     private val pendingZeroConfirm = MutableStateFlow<CatalogItemEntity?>(null)
     private val lastSyncResult = MutableStateFlow<SyncResultSummary?>(null)
+    private val cancelRequested = AtomicBoolean(false)
+    private var syncJob: Job? = null
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val messages = _messages.asSharedFlow()
@@ -95,14 +103,16 @@ class CollectionViewModel(
     ) { items, logs, tab, detailId, filterState ->
         buildIntermediateState(items, logs, tab, detailId, filterState)
     }.combine(
-        combine(isSyncing, pendingZeroConfirm, lastSyncResult) { syncing, pendingZero, result ->
-            Triple(syncing, pendingZero, result)
+        combine(isSyncing, isOnlineSearching, syncProgressText, pendingZeroConfirm, lastSyncResult) { syncing, searching, progress, pendingZero, result ->
+            SyncOverlayState(syncing, searching, progress, pendingZero, result)
         }
-    ) { base, (syncing, pendingZero, result) ->
+    ) { base, overlay ->
         base.copy(
-            isSyncing = syncing,
-            pendingZeroConfirmItem = pendingZero,
-            lastSyncResult = result,
+            isSyncing = overlay.isSyncing,
+            isOnlineSearching = overlay.isOnlineSearching,
+            syncProgressText = overlay.progressText,
+            pendingZeroConfirmItem = overlay.pendingZero,
+            lastSyncResult = overlay.lastResult,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -110,9 +120,21 @@ class CollectionViewModel(
         initialValue = MainUiState(isLoading = true),
     )
 
+    private data class SyncOverlayState(
+        val isSyncing: Boolean,
+        val isOnlineSearching: Boolean,
+        val progressText: String,
+        val pendingZero: CatalogItemEntity?,
+        val lastResult: SyncResultSummary?,
+    )
+
     init {
         viewModelScope.launch {
             repository.ensureSeededFromAssets()
+            // Quick auto-sync on first launch or when older than 12 hours (preserves full cached archive!)
+            if (repository.shouldAutoSyncNow()) {
+                runLiveRefreshInternal(maxPages = 3, isFullArchive = false, isAutoLaunch = true)
+            }
         }
     }
 
@@ -264,11 +286,48 @@ class CollectionViewModel(
     }
 
     fun triggerManualPriceRefresh() {
-        if (isSyncing.value) return
+        runLiveRefreshInternal(maxPages = 3, isFullArchive = false, isAutoLaunch = false)
+    }
+
+    fun triggerFullArchiveSync() {
+        runLiveRefreshInternal(maxPages = 250, isFullArchive = true, isAutoLaunch = false)
+    }
+
+    fun cancelSync() {
+        cancelRequested.set(true)
+        syncProgressText.value = "در حال توقف… موارد دریافت‌شده ذخیره می‌مانند."
+    }
+
+    fun searchArchiveOnline() {
+        val q = filters.value.query.trim()
+        if (q.isEmpty() || isOnlineSearching.value) return
         viewModelScope.launch {
+            isOnlineSearching.value = true
+            val result = repository.searchSiteArchive(q)
+            isOnlineSearching.value = false
+            _messages.emit(result.messageFa)
+        }
+    }
+
+    private fun runLiveRefreshInternal(maxPages: Int, isFullArchive: Boolean, isAutoLaunch: Boolean) {
+        if (isSyncing.value) return
+        cancelRequested.set(false)
+        syncJob = viewModelScope.launch {
             isSyncing.value = true
-            val result = repository.runManualPriceRefresh()
+            syncProgressText.value = if (isFullArchive) {
+                "در حال شروع دریافت کامل همه سکه‌ها و اسکناس‌ها (موجود و ناموجود)…"
+            } else {
+                "در حال اتصال مستقیم به iranantiq.com…"
+            }
+            val result = repository.runManualPriceRefresh(
+                maxPagesPerCategory = maxPages,
+                isFullArchive = isFullArchive,
+                isAutoLaunch = isAutoLaunch,
+                isCancelled = { cancelRequested.get() },
+                onProgress = { status -> syncProgressText.value = status },
+            )
             lastSyncResult.value = result
+            syncProgressText.value = ""
             isSyncing.value = false
             _messages.emit(result.messageFa)
         }

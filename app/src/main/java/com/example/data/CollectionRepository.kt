@@ -66,72 +66,126 @@ class CollectionRepository(
         dao.updatePersonalNote(itemId, note.trim(), System.currentTimeMillis())
     }
 
-    suspend fun runManualPriceRefresh(): SyncResultSummary = withContext(Dispatchers.IO) {
-        val currentItems = dao.getAllItemsOnce()
-        if (currentItems.isEmpty()) {
+    private val prefs by lazy {
+        context.getSharedPreferences("ganjineh_sync_prefs", Context.MODE_PRIVATE)
+    }
+
+    fun shouldAutoSyncNow(): Boolean {
+        val lastSuccessMs = prefs.getLong(KEY_LAST_LIVE_SYNC_MS, 0L)
+        if (lastSuccessMs == 0L) return true
+        val twelveHoursMs = 12L * 60L * 60L * 1000L
+        return (System.currentTimeMillis() - lastSuccessMs) >= twelveHoursMs
+    }
+
+    suspend fun runManualPriceRefresh(
+        maxPagesPerCategory: Int = 3,
+        isFullArchive: Boolean = false,
+        isAutoLaunch: Boolean = false,
+        isCancelled: () -> Boolean = { false },
+        onProgress: (String) -> Unit = {},
+    ): SyncResultSummary = withContext(Dispatchers.IO) {
+        val nowFull = PersianFormatters.nowJalaliDateTime()
+        val nowDate = PersianFormatters.nowJalaliDateOnly()
+        val existingById = dao.getAllItemsOnce().associateBy { it.id }.toMutableMap()
+        val isFirstLiveSync = prefs.getLong(KEY_LAST_LIVE_SYNC_MS, 0L) == 0L
+        val seenIds = mutableSetOf<String>()
+
+        var updated = 0
+        var unchanged = 0
+        var unavailable = 0
+
+        val crawl = syncClient.fetchFullLiveCatalog(
+            maxPagesPerCategory = maxPagesPerCategory,
+            isFullArchive = isFullArchive,
+            isCancelled = isCancelled,
+            onProgress = onProgress,
+            onPageBatch = { batch ->
+                val toUpsert = mutableListOf<CatalogItemEntity>()
+                for (incoming in batch) {
+                    if (!seenIds.add(incoming.id)) continue
+                    val prev = existingById[incoming.id]
+                    val entity = mergeScrapedItem(prev, incoming, nowFull, nowDate)
+                    when {
+                        entity.needsReview -> unavailable++
+                        prev == null || entity.latestPriceToman != prev.latestPriceToman || entity.title != prev.title -> updated++
+                        else -> unchanged++
+                    }
+                    existingById[incoming.id] = entity
+                    toUpsert.add(entity)
+                }
+                if (toUpsert.isNotEmpty()) {
+                    dao.upsertItems(toUpsert)
+                }
+            },
+        )
+
+        if (crawl.items.isEmpty() && !crawl.wasCancelled) {
+            val errDetail = crawl.firstError.ifBlank { "ارتباط با سایت برقرار نشد" }
+            val msg = "دریافت مستقیم از iranantiq.com انجام نشد ($errDetail). اطلاعات آفلاین شما دست‌نخورده است."
+            dao.insertSyncLog(
+                SyncLogEntity(
+                    timestampLabel = nowFull,
+                    sourceMode = "LIVE_CHECK",
+                    updatedCount = 0,
+                    unchangedCount = 0,
+                    unavailableCount = 0,
+                    errorCount = crawl.errorCount.coerceAtLeast(1),
+                    summaryMessage = msg,
+                )
+            )
             return@withContext SyncResultSummary(
                 success = false,
                 updatedCount = 0,
                 unchangedCount = 0,
                 unavailableCount = 0,
-                errorCount = 1,
-                messageFa = "کاتالوگ محلی خالی است.",
+                errorCount = crawl.errorCount.coerceAtLeast(1),
+                messageFa = msg,
             )
         }
 
-        val nowFull = PersianFormatters.nowJalaliDateTime()
-        val nowDate = PersianFormatters.nowJalaliDateOnly()
-        var updated = 0
-        var unchanged = 0
-        var unavailable = 0
-        var errors = 0
-        var firstErrorMsg = ""
+        // Remove unowned offline starter placeholders once real live data is fetched.
+        val starterToRemove = mutableListOf<String>()
+        val missingToFlag = mutableListOf<CatalogItemEntity>()
 
-        val nextEntities = currentItems.map { item ->
-            when (val outcome = syncClient.checkProductUrl(item.sourceUrl)) {
-                is LiveCheckOutcome.PriceFound -> {
-                    val newPrice = outcome.priceToman
-                    val changed = newPrice != item.latestPriceToman
-                    if (changed) updated++ else unchanged++
-                    val historyJson = CatalogJsonCodec.appendHistoryPoint(item.priceHistoryJson, nowDate, newPrice)
-                    item.copy(
-                        latestPriceToman = newPrice,
-                        lastValidPriceToman = newPrice,
-                        lastUpdated = nowFull,
-                        syncStatus = if (changed) ItemSyncStatus.UPDATED.wireValue else ItemSyncStatus.UNCHANGED.wireValue,
-                        priceHistoryJson = historyJson,
-                        reviewReason = "",
-                        updatedAtEpochMs = System.currentTimeMillis(),
-                    )
-                }
-                is LiveCheckOutcome.MissingOrUnavailable -> {
-                    unavailable++
-                    // NEVER delete user's holding; preserve last valid price & flag for review
-                    item.copy(
-                        lastValidPriceToman = item.effectivePriceToman,
+        for ((id, prev) in existingById) {
+            if (id in seenIds) continue
+            val isRealTrackedId = prev.id.matches(Regex("^(coin|note)_\\d+$"))
+            if (isFirstLiveSync && !isRealTrackedId && prev.ownedCount == 0 && prev.personalNote.isBlank()) {
+                starterToRemove.add(id)
+            } else if (crawl.completedAllPages) {
+                // Only flag missing items when ALL pages were completely checked (never during quick/cancelled syncs!)
+                unavailable++
+                missingToFlag.add(
+                    prev.copy(
+                        lastValidPriceToman = prev.effectivePriceToman,
                         syncStatus = ItemSyncStatus.UNAVAILABLE_NEEDS_REVIEW.wireValue,
-                        reviewReason = outcome.reason,
+                        reviewReason = "در آرشیو فعلی سایت یافت نشد یا تغییر نام داده است؛ موجودی و آخرین قیمت معتبر حفظ شد.",
                         updatedAtEpochMs = System.currentTimeMillis(),
                     )
-                }
-                is LiveCheckOutcome.NetworkError -> {
-                    errors++
-                    if (firstErrorMsg.isEmpty()) firstErrorMsg = outcome.reason
-                    item
-                }
+                )
             }
         }
 
-        dao.upsertItems(nextEntities)
-
-        val message = when {
-            errors == currentItems.size ->
-                "اتصال مستقیم به iranantiq.com برقرار نشد ($firstErrorMsg). داده‌های آفلاین شما دست‌نخورده باقی ماند — می‌توانید فایل catalog.json اسکرپر را وارد کنید."
-            errors > 0 ->
-                "بررسی انجام شد: ${PersianFormatters.toPersianDigits(updated)} بروزرسانی، ${PersianFormatters.toPersianDigits(unchanged)} بدون تغییر، ${PersianFormatters.toPersianDigits(unavailable)} نیازمند بررسی، ${PersianFormatters.toPersianDigits(errors)} خطای اتصال."
-            else ->
-                "بررسی موفق: ${PersianFormatters.toPersianDigits(updated)} بروزرسانی، ${PersianFormatters.toPersianDigits(unchanged)} بدون تغییر، ${PersianFormatters.toPersianDigits(unavailable)} نیازمند بررسی."
+        if (starterToRemove.isNotEmpty()) {
+            dao.deleteItemsByIds(starterToRemove)
         }
+        if (missingToFlag.isNotEmpty()) {
+            dao.upsertItems(missingToFlag)
+        }
+        if (!crawl.wasCancelled) {
+            prefs.edit().putLong(KEY_LAST_LIVE_SYNC_MS, System.currentTimeMillis()).apply()
+        }
+
+        val modeLabel = when {
+            crawl.wasCancelled -> "دریافت متوقف شد"
+            isFullArchive -> "دریافت کامل آرشیو iranantiq.com"
+            isAutoLaunch -> "بروزرسانی خودکار از iranantiq.com"
+            else -> "بروزرسانی سریع از iranantiq.com"
+        }
+        val unavailPart = if (unavailable > 0) "، ${PersianFormatters.toPersianDigits(unavailable)} ناموجود/نیازمند بررسی" else ""
+        val errPart = if (crawl.errorCount > 0) " • ${PersianFormatters.toPersianDigits(crawl.errorCount)} خطای صفحه" else ""
+        val message = "$modeLabel: ${PersianFormatters.toPersianDigits(seenIds.size)} مورد ذخیره شد " +
+            "(${PersianFormatters.toPersianDigits(updated)} جدید/بروزرسانی، ${PersianFormatters.toPersianDigits(unchanged)} بدون تغییر$unavailPart)$errPart."
 
         dao.insertSyncLog(
             SyncLogEntity(
@@ -140,19 +194,105 @@ class CollectionRepository(
                 updatedCount = updated,
                 unchangedCount = unchanged,
                 unavailableCount = unavailable,
-                errorCount = errors,
+                errorCount = crawl.errorCount,
                 summaryMessage = message,
             )
         )
 
         SyncResultSummary(
-            success = errors < currentItems.size,
+            success = true,
             updatedCount = updated,
             unchangedCount = unchanged,
             unavailableCount = unavailable,
-            errorCount = errors,
+            errorCount = crawl.errorCount,
             messageFa = message,
         )
+    }
+
+    suspend fun searchSiteArchive(query: String): SyncResultSummary = withContext(Dispatchers.IO) {
+        val result = syncClient.searchArchiveOnSite(query, maxPages = 3)
+        val nowFull = PersianFormatters.nowJalaliDateTime()
+        val nowDate = PersianFormatters.nowJalaliDateOnly()
+
+        if (result.items.isEmpty()) {
+            val msg = if (result.errorCount > 0) {
+                "جستجوی آنلاین انجام نشد (${result.firstError})."
+            } else {
+                "سکه یا اسکناسی با عبارت «$query» در سایت ایران آنتیک پیدا نشد."
+            }
+            return@withContext SyncResultSummary(result.errorCount == 0, 0, 0, 0, result.errorCount, msg)
+        }
+
+        val existingById = dao.getAllItemsOnce().associateBy { it.id }
+        val toUpsert = result.items.map { incoming ->
+            mergeScrapedItem(existingById[incoming.id], incoming, nowFull, nowDate)
+        }
+        dao.upsertItems(toUpsert)
+
+        val msg = "${PersianFormatters.toPersianDigits(toUpsert.size)} سکه و اسکناس مرتبط از آرشیو iranantiq.com (موجود و ناموجود) پیدا و به فهرست اضافه شد."
+        SyncResultSummary(true, toUpsert.size, 0, toUpsert.count { it.needsReview }, result.errorCount, msg)
+    }
+
+    private fun mergeScrapedItem(
+        prev: CatalogItemEntity?,
+        incoming: ScrapedCatalogItem,
+        nowFull: String,
+        nowDate: String,
+    ): CatalogItemEntity {
+        if (prev == null) {
+            return CatalogItemEntity(
+                id = incoming.id,
+                title = incoming.title,
+                type = incoming.type.wireValue,
+                era = incoming.era,
+                year = incoming.year,
+                signatureOrModel = incoming.signatureOrModel,
+                thumbnailKey = incoming.thumbnailKey,
+                thumbnailUrl = incoming.thumbnailUrl,
+                sourceUrl = incoming.sourceUrl,
+                latestPriceToman = incoming.latestPriceToman,
+                lastValidPriceToman = incoming.latestPriceToman,
+                lastUpdated = nowFull,
+                syncStatus = incoming.syncStatus.wireValue,
+                priceHistoryJson = CatalogJsonCodec.appendHistoryPoint("[]", nowDate, incoming.latestPriceToman),
+                ownedCount = 0,
+                personalNote = "",
+                reviewReason = incoming.reviewReason,
+            )
+        }
+        val effectivePrice = if (incoming.latestPriceToman > 0L) incoming.latestPriceToman else prev.effectivePriceToman
+        val changed = effectivePrice != prev.latestPriceToman || prev.title != incoming.title
+        val nextStatus = when {
+            incoming.syncStatus == ItemSyncStatus.UNAVAILABLE_NEEDS_REVIEW || incoming.latestPriceToman == 0L ->
+                ItemSyncStatus.UNAVAILABLE_NEEDS_REVIEW
+            changed -> ItemSyncStatus.UPDATED
+            else -> ItemSyncStatus.UNCHANGED
+        }
+        return prev.copy(
+            title = incoming.title,
+            type = incoming.type.wireValue,
+            era = incoming.era,
+            year = incoming.year,
+            signatureOrModel = incoming.signatureOrModel,
+            thumbnailKey = incoming.thumbnailKey,
+            thumbnailUrl = incoming.thumbnailUrl.ifBlank { prev.thumbnailUrl },
+            sourceUrl = incoming.sourceUrl,
+            latestPriceToman = effectivePrice,
+            lastValidPriceToman = if (nextStatus == ItemSyncStatus.UNAVAILABLE_NEEDS_REVIEW) prev.effectivePriceToman else effectivePrice,
+            lastUpdated = nowFull,
+            syncStatus = nextStatus.wireValue,
+            priceHistoryJson = CatalogJsonCodec.appendHistoryPoint(prev.priceHistoryJson, nowDate, effectivePrice),
+            reviewReason = if (nextStatus == ItemSyncStatus.UNAVAILABLE_NEEDS_REVIEW) {
+                incoming.reviewReason.ifBlank { "در سایت ناموجود است؛ آخرین قیمت معتبر حفظ شد." }
+            } else {
+                ""
+            },
+            updatedAtEpochMs = System.currentTimeMillis(),
+        )
+    }
+
+    companion object {
+        private const val KEY_LAST_LIVE_SYNC_MS = "last_live_sync_epoch_ms"
     }
 
     suspend fun importJsonFileContent(rawJson: String): SyncResultSummary = withContext(Dispatchers.IO) {

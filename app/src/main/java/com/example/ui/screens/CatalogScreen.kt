@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.HistoryEdu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.StickyNote2
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -35,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -67,6 +69,7 @@ import com.example.ui.components.StatusBadge
 fun CatalogScreen(
     state: MainUiState,
     onQueryChange: (String) -> Unit,
+    onOnlineArchiveSearch: () -> Unit,
     onTypeFilterChange: (TypeFilter) -> Unit,
     onEraFilterChange: (String) -> Unit,
     onSignatureFilterChange: (String) -> Unit,
@@ -184,7 +187,7 @@ fun CatalogScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "${PersianFormatters.toPersianDigits(state.filteredItems.size)} مورد نمایش داده می‌شود",
+                        text = "${PersianFormatters.toPersianDigits(state.filteredItems.size)} مورد از ${PersianFormatters.toPersianDigits(state.allItems.size)} مورد کش‌شده",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -200,6 +203,31 @@ fun CatalogScreen(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(stringResource(R.string.clear_filters))
+                        }
+                    }
+                }
+
+                if (state.filters.query.trim().length >= 2) {
+                    OutlinedButton(
+                        onClick = onOnlineArchiveSearch,
+                        enabled = !state.isOnlineSearching,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("search_online_archive_button"),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        if (state.isOnlineSearching) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("در حال جستجو در کل آرشیو iranantiq.com…")
+                        } else {
+                            Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("جستجوی «${state.filters.query.trim()}» در کل آرشیو سایت (موجود و ناموجود)")
                         }
                     }
                 }
@@ -232,7 +260,17 @@ fun CatalogScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(16.dp))
-                Button(onClick = onClearFilters) {
+                if (state.filters.query.trim().length >= 2) {
+                    Button(
+                        onClick = onOnlineArchiveSearch,
+                        enabled = !state.isOnlineSearching,
+                        modifier = Modifier.height(48.dp),
+                    ) {
+                        Text("جستجو در کل آرشیو ایران آنتیک")
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+                OutlinedButton(onClick = onClearFilters) {
                     Text(stringResource(R.string.clear_filters))
                 }
             }

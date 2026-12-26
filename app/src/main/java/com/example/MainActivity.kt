@@ -310,6 +310,8 @@ private fun GanjinehAppRoot(viewModel: CollectionViewModel) {
                             DashboardScreen(
                                 state = state,
                                 onManualRefresh = viewModel::triggerManualPriceRefresh,
+                                onFullArchiveSync = viewModel::triggerFullArchiveSync,
+                                onCancelSync = viewModel::cancelSync,
                                 onImportCatalogClick = triggerImportJson,
                                 onOpenCatalogFilter = viewModel::openCatalogWithFilter,
                                 onOpenItemDetail = viewModel::openItemDetail,
@@ -322,6 +324,7 @@ private fun GanjinehAppRoot(viewModel: CollectionViewModel) {
                             CatalogScreen(
                                 state = state,
                                 onQueryChange = viewModel::updateSearchQuery,
+                                onOnlineArchiveSearch = viewModel::searchArchiveOnline,
                                 onTypeFilterChange = viewModel::updateTypeFilter,
                                 onEraFilterChange = viewModel::updateEraFilter,
                                 onSignatureFilterChange = viewModel::updateSignatureFilter,

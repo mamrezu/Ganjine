@@ -69,6 +69,8 @@ import com.example.ui.theme.PersianTealDark
 fun DashboardScreen(
     state: MainUiState,
     onManualRefresh: () -> Unit,
+    onFullArchiveSync: () -> Unit,
+    onCancelSync: () -> Unit,
     onImportCatalogClick: () -> Unit,
     onOpenCatalogFilter: (TypeFilter) -> Unit,
     onOpenItemDetail: (String) -> Unit,
@@ -332,7 +334,20 @@ fun DashboardScreen(
                         }
                     }
 
-                    if (stats.lastSyncSummary.isNotBlank()) {
+                    if (state.isSyncing && state.syncProgressText.isNotBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = state.syncProgressText,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(12.dp),
+                            )
+                        }
+                    } else if (stats.lastSyncSummary.isNotBlank()) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = if (stats.lastSyncHadError) {
@@ -371,7 +386,33 @@ fun DashboardScreen(
                         } else {
                             Icon(Icons.Filled.Refresh, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.manual_refresh))
+                            Text("بروزرسانی سریع قیمت‌ها (موارد جدید)")
+                        }
+                    }
+
+                    if (state.isSyncing) {
+                        OutlinedButton(
+                            onClick = onCancelSync,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("cancel_sync_button"),
+                            shape = RoundedCornerShape(14.dp),
+                        ) {
+                            Text("توقف دریافت (ذخیره موارد تا این لحظه)")
+                        }
+                    } else {
+                        OutlinedButton(
+                            onClick = onFullArchiveSync,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp)
+                                .testTag("full_archive_sync_button"),
+                            shape = RoundedCornerShape(14.dp),
+                        ) {
+                            Icon(Icons.Filled.Sync, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("دریافت کامل همه سکه‌ها و اسکناس‌ها (موجود و ناموجود)")
                         }
                     }
 
@@ -380,7 +421,7 @@ fun DashboardScreen(
                         enabled = !state.isSyncing,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp)
+                            .height(48.dp)
                             .testTag("dashboard_import_json_button"),
                         shape = RoundedCornerShape(14.dp),
                     ) {

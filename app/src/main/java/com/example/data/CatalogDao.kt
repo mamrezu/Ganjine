@@ -24,6 +24,9 @@ interface CatalogDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertItem(item: CatalogItemEntity)
 
+    @Query("DELETE FROM catalog_items WHERE id IN (:ids)")
+    suspend fun deleteItemsByIds(ids: List<String>)
+
     @Query("UPDATE catalog_items SET ownedCount = :newCount, updatedAtEpochMs = :nowMs WHERE id = :itemId")
     suspend fun updateOwnedCount(itemId: String, newCount: Int, nowMs: Long)
 
